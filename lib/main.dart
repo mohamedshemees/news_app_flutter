@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:newsapp/presentation/Colors.dart';
-import 'package:newsapp/presentation/HomeScreen.dart';
+import 'package:newsapp/presentation/screens/home/HomeScreen.dart';
+import 'package:newsapp/presentation/screens/details/ArticleDetails.dart';
 
 void main() {
   runApp(MyApp());
@@ -12,6 +13,11 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+        routes: {
+          ArticleDetailsScreen.routeName: (context) =>
+          const ArticleDetailsScreen(),
+        },
+
       debugShowCheckedModeBanner: false,
       title: 'NEWS APP',
       home: Scaffold(

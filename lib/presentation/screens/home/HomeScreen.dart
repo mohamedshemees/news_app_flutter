@@ -3,13 +3,13 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:logger/logger.dart';
 
-import '../data/ApiService.dart';
-import '../data/model/NewsModel.dart';
-import '../data/repository/NewsRepositoryImpl.dart';
-import '../utils/categories.dart';
-import 'Colors.dart';
-import 'article_card.dart';
-import 'category_chip.dart';
+import '../../../data/ApiService.dart';
+import '../../../data/model/NewsModel.dart';
+import '../../../data/repository/NewsRepositoryImpl.dart';
+import '../../../utils/categories.dart';
+import '../../Colors.dart';
+import 'components/article_card.dart';
+import 'components/category_chip.dart';
 
 class Homescreen extends StatefulWidget {
   @override
