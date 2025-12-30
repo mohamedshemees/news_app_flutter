@@ -18,6 +18,7 @@ class ArticleDetailsScreen extends StatelessWidget {
         children: [
           Image.network(args.urlToImage ?? "",
             height: 316,
+            width: double.infinity,
             fit: BoxFit.cover,
           ),
           Container(
