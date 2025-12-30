@@ -10,7 +10,7 @@ class ArticleCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.all(8.0),
+      padding: const EdgeInsets.only(top:8.0),
       child: Row(
         children: [
           Expanded(
@@ -34,7 +34,7 @@ class ArticleCard extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        "\${article.author} . \${article.publishedAt.toString()}",
+                        "${article.author} . ${article.publishedAt.toString()}",
                         style: const TextStyle(
                           fontFamily: "Inter",
                           fontSize: 12,

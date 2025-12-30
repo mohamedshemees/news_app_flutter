@@ -86,7 +86,7 @@ class _HomeScreenState extends State<Homescreen> {
                   final item = news[index];
                   if (index == 0) {
                     return Padding(
-                      padding: const EdgeInsets.all(8.0),
+                      padding: const EdgeInsets.only(top:8.0),
                       child: Column(
                         spacing: 8,
                         crossAxisAlignment: CrossAxisAlignment.start,
