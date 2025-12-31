@@ -12,6 +12,7 @@ abstract class ApiService {
   Future<ApiResponse> getNews({
     @Query("country") String country = "us",
     @Query("category") String category = "general",
+    @Query("q") String query = "",
     @Query("apiKey")  String apiKey="3073b2b78ba34244ae0fdf2274943c87",
   });
 }

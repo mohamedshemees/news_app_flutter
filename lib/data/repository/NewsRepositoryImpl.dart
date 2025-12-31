@@ -11,8 +11,8 @@ class NewsRepositoryImpl implements NewsRepository{
   final ApiService apiService;
   NewsRepositoryImpl(this.apiService);
   @override
-  Future<List<NewsModel>> getNews(String category) async {
-    var list = await apiService.getNews(category: category);
+  Future<List<NewsModel>> getNews({String query="",  required String category}) async {
+    var list = await apiService.getNews(query: query, category: category);
     return list.articles.map((newsModel)=> NewsModel(
       title: newsModel.title,
       urlToImage: newsModel.urlToImage,

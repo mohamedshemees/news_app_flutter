@@ -25,12 +25,14 @@ class _ApiService implements ApiService {
   Future<ApiResponse> getNews({
     String country = "us",
     String category = "general",
+    String query = "",
     String apiKey = "3073b2b78ba34244ae0fdf2274943c87",
   }) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{
       r'country': country,
       r'category': category,
+      r'q': query,
       r'apiKey': apiKey,
     };
     final _headers = <String, dynamic>{};
