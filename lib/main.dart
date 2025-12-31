@@ -4,10 +4,6 @@ import 'package:newsapp/presentation/screens/home/HomeScreen.dart';
 import 'package:newsapp/presentation/screens/search/SearchResultScreen.dart';
 
 void main() {
-  FlutterError.onError = (FlutterErrorDetails details) {
-    FlutterError.presentError(details);
-    debugPrint('STACKTRACE:\n${details.stack}');
-  };
   runApp(MyApp());
 }
 
