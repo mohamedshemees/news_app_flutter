@@ -8,6 +8,7 @@ import '../../../data/model/NewsModel.dart';
 import '../../../data/repository/NewsRepositoryImpl.dart';
 import '../../../utils/categories.dart';
 import '../../Colors.dart';
+import '../details/ArticleDetails.dart';
 import 'components/article_card.dart';
 import 'components/category_chip.dart';
 
@@ -22,8 +23,7 @@ class _HomeScreenState extends State<HomeScreen> {
   final logger = Logger();
   final dio = Dio();
   var isSearching = false;
-  var _category = "general";
-  var _query = "";
+  var _category = categories[0];
   late final ApiService apiService;
   late final NewsRepositoryImpl newsRepo;
   late Future<List<NewsModel>> newsFuture;
@@ -37,6 +37,7 @@ class _HomeScreenState extends State<HomeScreen> {
     apiService = ApiService(dio);
     newsRepo = NewsRepositoryImpl(apiService);
     newsFuture = newsRepo.getNews(category: "general");
+    _chipKeys = {for (var cat in categories) cat: GlobalKey()};
   }
 
   void _onSelectCategory(String category) {
@@ -44,6 +45,15 @@ class _HomeScreenState extends State<HomeScreen> {
       _category = category;
       newsFuture = newsRepo.getNews(category: category);
     });
+      final key = _chipKeys[category];
+      if (key?.currentContext != null) {
+        Scrollable.ensureVisible(
+          key!.currentContext!,
+          duration: const Duration(milliseconds: 350),
+          alignment: 0.5,
+          curve: Curves.easeInOut,
+        );
+      }
   }
 
   void _onSearchClicked() {
@@ -57,6 +67,9 @@ class _HomeScreenState extends State<HomeScreen> {
       newsFuture = newsRepo.getNews(query: query, category: _category);
     });
   }
+
+  final _scrollController = ScrollController();
+  late final Map<String, GlobalKey> _chipKeys;
 
   @override
   Widget build(BuildContext context) {
@@ -180,133 +193,155 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
             !isSearching
                 ? Expanded(
-                    child: FutureBuilder<List<NewsModel>>(
-                      future: newsFuture,
-                      builder: (context, snapshot) {
-                        if (snapshot.connectionState ==
-                            ConnectionState.waiting) {
-                          return Center(child: CircularProgressIndicator());
-                        } else if (snapshot.hasError) {
-                          logger.e(snapshot.error);
-                          return Center(
-                            child: Text("Error: \${snapshot.error}"),
-                          );
-                        } else if (!snapshot.hasData ||
-                            snapshot.data!.isEmpty) {
-                          return Center(child: Text("No news found"));
-                        }
-                        final news = snapshot.data!;
-                        return CustomScrollView(
-                          slivers: [
-                            SliverToBoxAdapter(
-                              child: SingleChildScrollView(
-                                scrollDirection: Axis.horizontal,
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: 32,
-                                  vertical: 16,
+                    child: Column(
+                      children: [
+                        SingleChildScrollView(
+                          controller: _scrollController,
+                          scrollDirection: Axis.horizontal,
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 32,
+                            vertical: 16,
+                          ),
+                          child: Row(
+                            children: categories.map((category) {
+                              return Padding(
+                                padding: const EdgeInsets.only(
+                                  right: 8.0,
                                 ),
-                                child: Row(
-                                  children: categories.map((category) {
-                                    return Padding(
-                                      padding: const EdgeInsets.only(
-                                        right: 8.0,
-                                      ),
-                                      child: CategoryChip(
-                                        category: category,
-                                        isSelected: true,
-                                        onTap: () {
-                                          _onSelectCategory(category);
-                                        },
-                                      ),
-                                    );
-                                  }).toList(),
+                                child: CategoryChip(
+                                  key: _chipKeys[category],
+                                  category: category,
+                                  isSelected: category == _category,
+                                  onTap: () {
+                                    _onSelectCategory(category);
+                                  },
                                 ),
-                              ),
-                            ),
-
-                            SliverPadding(
-                              padding: EdgeInsets.symmetric(
-                                horizontal: 32,
-                                vertical: 8,
-                              ),
-                              sliver: SliverList(
-                                delegate: SliverChildBuilderDelegate((
-                                  context,
-                                  index,
-                                ) {
-                                  final item = news[index];
-                                  if (index == 0) {
-                                    return Padding(
-                                      padding: const EdgeInsets.only(top: 8.0),
-                                      child: Column(
-                                        spacing: 8,
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          news[0].urlToImage != null
-                                              ? ClipRRect(
-                                                  borderRadius:
-                                                      BorderRadius.circular(8),
-                                                  child: Image.network(
-                                                    fit: BoxFit.cover,
-                                                    news[0].urlToImage!,
-                                                    width: double.infinity,
-                                                    height: 206,
+                              );
+                            }).toList(),
+                          ),
+                        ),
+                        Expanded(
+                          child: FutureBuilder<List<NewsModel>>(
+                            future: newsFuture,
+                            builder: (context, snapshot) {
+                              if (snapshot.connectionState ==
+                                  ConnectionState.waiting) {
+                                return Center(child: CircularProgressIndicator());
+                              } else if (snapshot.hasError) {
+                                logger.e(snapshot.error);
+                                return Center(
+                                  child: Text("Error: \${snapshot.error}"),
+                                );
+                              } else if (!snapshot.hasData ||
+                                  snapshot.data!.isEmpty) {
+                                return Center(child: Text("No news found"));
+                              }
+                              final news = snapshot.data!;
+                              return CustomScrollView(
+                                slivers: [
+                                  SliverPadding(
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: 32,
+                                      vertical: 8,
+                                    ),
+                                    sliver: SliverList(
+                                      delegate: SliverChildBuilderDelegate((
+                                        context,
+                                        index,
+                                      ) {
+                                        final item = news[index];
+                                        if (index == 0) {
+                                          return GestureDetector(
+                                            onTap: () {
+                                              Navigator.pushNamed(
+                                                context,
+                                                ArticleDetailsScreen.routeName,
+                                                arguments: item,
+                                              );
+                                            },
+                                            child: Padding(
+                                              padding: const EdgeInsets.only(
+                                                top: 8.0,
+                                                bottom: 8.0,
+                                              ),
+                                              child: Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: [
+                                                  news[0].urlToImage != null
+                                                      ? ClipRRect(
+                                                          borderRadius:
+                                                              BorderRadius.circular(
+                                                                8,
+                                                              ),
+                                                          child: Image.network(
+                                                            fit: BoxFit.cover,
+                                                            news[0].urlToImage!,
+                                                            width: double.infinity,
+                                                            height: 206,
+                                                          ),
+                                                        )
+                                                      : Placeholder(
+                                                          fallbackHeight: 80,
+                                                          fallbackWidth: 112,
+                                                        ),
+                                                  const SizedBox(height: 8),
+                                                  Text(
+                                                    news[0].title.toString(),
+                                                    style: TextStyle(
+                                                      fontFamily: "Inter",
+                                                      fontSize: 18,
+                                                      fontWeight: FontWeight.w600,
+                                                      color: TEXT_PRIMARY,
+                                                    ),
+                                                    overflow: TextOverflow.ellipsis,
+                                                    maxLines: 2,
                                                   ),
-                                                )
-                                              : Placeholder(
-                                                  fallbackHeight: 80,
-                                                  fallbackWidth: 112,
-                                                ),
-                                          Text(
-                                            news[0].title.toString(),
-                                            style: TextStyle(
-                                              fontFamily: "Inter",
-                                              fontSize: 18,
-                                              fontWeight: FontWeight.w600,
-                                              color: TEXT_PRIMARY,
+                                                  const SizedBox(height: 8),
+                                                  Row(
+                                                    crossAxisAlignment:
+                                                        CrossAxisAlignment.center,
+                                                    children: [
+                                                      Text(
+                                                        news[0].author.toString(),
+                                                        style: TextStyle(
+                                                          fontFamily: "Inter",
+                                                          fontSize: 12,
+                                                          fontWeight: FontWeight.w400,
+                                                          color: TEXT_SECONDARY,
+                                                        ),
+                                                        overflow:
+                                                            TextOverflow.ellipsis,
+                                                      ),
+                                                      Text(
+                                                        " . ${news[0].publishedAt.toString()}",
+                                                        style: TextStyle(
+                                                          fontFamily: "Inter",
+                                                          fontSize: 12,
+                                                          fontWeight: FontWeight.w400,
+                                                          color: TEXT_SECONDARY,
+                                                        ),
+                                                        overflow:
+                                                            TextOverflow.ellipsis,
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ],
+                                              ),
                                             ),
-                                            overflow: TextOverflow.ellipsis,
-                                            maxLines: 2,
-                                          ),
-                                          Row(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.center,
-                                            children: [
-                                              Text(
-                                                news[0].author.toString(),
-                                                style: TextStyle(
-                                                  fontFamily: "Inter",
-                                                  fontSize: 12,
-                                                  fontWeight: FontWeight.w400,
-                                                  color: TEXT_SECONDARY,
-                                                ),
-                                                overflow: TextOverflow.ellipsis,
-                                              ),
-                                              Text(
-                                                " . ${news[0].publishedAt.toString()}",
-                                                style: TextStyle(
-                                                  fontFamily: "Inter",
-                                                  fontSize: 12,
-                                                  fontWeight: FontWeight.w400,
-                                                  color: TEXT_SECONDARY,
-                                                ),
-                                                overflow: TextOverflow.ellipsis,
-                                              ),
-                                            ],
-                                          ),
-                                        ],
-                                      ),
-                                    );
-                                  } else {
-                                    return ArticleCard(article: item);
-                                  }
-                                }, childCount: news.length),
-                              ),
-                            ),
-                          ],
-                        );
-                      },
+                                          );
+                                        } else {
+                                          return ArticleCard(article: item);
+                                        }
+                                      }, childCount: news.length),
+                                    ),
+                                  ),
+                                ],
+                              );
+                            },
+                          ),
+                        ),
+                      ],
                     ),
                   )
                 : Container(),

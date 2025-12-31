@@ -45,7 +45,7 @@ class ArticleCard extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          "${article.author} . ${article.publishedAt.toString()}",
+                          "${article.author??"Unknown Author"} . ${article.publishedAt.toString()}",
                           style: const TextStyle(
                             fontFamily: "Inter",
                             fontSize: 12,

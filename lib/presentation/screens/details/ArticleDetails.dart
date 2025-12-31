@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:newsapp/data/model/NewsModel.dart';
 
@@ -16,7 +15,8 @@ class ArticleDetailsScreen extends StatelessWidget {
     return Scaffold(
       body: Stack(
         children: [
-          Image.network(args.urlToImage ?? "",
+          Image.network(
+            args.urlToImage ?? "",
             height: 316,
             width: double.infinity,
             fit: BoxFit.cover,
@@ -24,7 +24,7 @@ class ArticleDetailsScreen extends StatelessWidget {
           Container(
             margin: EdgeInsetsDirectional.only(top: 270),
             decoration: BoxDecoration(
-              color:BG_PRIMARY ,
+              color: BG_PRIMARY,
               borderRadius: BorderRadius.circular(32),
             ),
             child: Padding(
